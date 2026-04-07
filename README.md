@@ -6,6 +6,7 @@ Full-stack AI-powered fitness platform built with:
 - Node.js + Express
 - PostgreSQL
 - Docker for local database infrastructure
+- Render Blueprint for public GitHub-based deployment
 
 ## Structure
 
@@ -51,3 +52,37 @@ npm run dev
 
 Frontend runs on `http://localhost:3000`, backend on `http://localhost:4000`.
 
+## Public Deployment
+
+The GitHub repository is public at [AbbhhiramJ/ironmind-ai](https://github.com/AbbhhiramJ/ironmind-ai).
+
+### Why not GitHub Pages?
+
+GitHub Pages is a static hosting service, which makes it a poor fit for this project because IronMind AI requires:
+
+- A Node.js/Express API
+- JWT authentication endpoints
+- A PostgreSQL database
+- Server-side application logic
+
+### Recommended path
+
+This repo includes a [`render.yaml`](./render.yaml) Blueprint so you can deploy it directly from GitHub on Render with:
+
+- `ironmind-ai-web` for the Next.js frontend
+- `ironmind-ai-api` for the Express backend
+- `ironmind-ai-db` for PostgreSQL
+
+The frontend proxies `/api/*` requests to the backend over Render's private network, so the public site only needs one browser-facing URL.
+
+### Deploy steps
+
+1. Sign in to Render.
+2. Create a new Blueprint and point it at this GitHub repository.
+3. Confirm the `render.yaml` services and create the stack.
+4. Wait for the initial deploy and migration to finish.
+5. Open the `ironmind-ai-web` service URL.
+
+### Important note about Free plans
+
+The included Blueprint uses Render's Free plans for easy first-time deployment. According to Render's docs, Free web services can spin down when idle, and Free Postgres expires after 30 days. Upgrade the services before using this as a real production deployment.

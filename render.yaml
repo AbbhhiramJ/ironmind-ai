@@ -1,0 +1,49 @@
+services:
+  - name: ironmind-ai-api
+    type: web
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: commit
+    healthCheckPath: /api/health
+    buildCommand: npm install && npm run build --workspace @ironmind/backend
+    preDeployCommand: npm run migrate --workspace @ironmind/backend
+    startCommand: npm run start --workspace @ironmind/backend
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ironmind-ai-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN_DAYS
+        value: "7"
+      - key: MAINTENANCE_CALORIES
+        value: "2400"
+      - key: PROTEIN_TARGET_GRAMS
+        value: "150"
+
+  - name: ironmind-ai-web
+    type: web
+    runtime: node
+    plan: free
+    region: singapore
+    autoDeployTrigger: commit
+    healthCheckPath: /login
+    buildCommand: npm install && npm run build --workspace @ironmind/frontend
+    startCommand: npm run start --workspace @ironmind/frontend
+    envVars:
+      - key: NEXT_PUBLIC_API_URL
+        value: /api
+      - key: INTERNAL_API_HOSTPORT
+        fromService:
+          name: ironmind-ai-api
+          type: web
+          property: hostport
+
+databases:
+  - name: ironmind-ai-db
+    plan: free
+    region: singapore
+    databaseName: ironmind
+    user: ironmind

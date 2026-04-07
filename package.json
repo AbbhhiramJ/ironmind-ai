@@ -1,0 +1,19 @@
+{
+  "name": "ironmind-ai",
+  "private": true,
+  "workspaces": [
+    "apps/backend",
+    "apps/frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev --workspace @ironmind/backend\" \"npm run dev --workspace @ironmind/frontend\"",
+    "build": "npm run build --workspace @ironmind/backend && npm run build --workspace @ironmind/frontend",
+    "db:up": "docker compose up -d postgres",
+    "db:down": "docker compose down",
+    "db:logs": "docker compose logs -f postgres"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
+

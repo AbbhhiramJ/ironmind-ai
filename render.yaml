@@ -7,8 +7,7 @@ services:
     autoDeployTrigger: commit
     healthCheckPath: /api/health
     buildCommand: npm install && npm run build --workspace @ironmind/backend
-    preDeployCommand: npm run migrate --workspace @ironmind/backend
-    startCommand: npm run start --workspace @ironmind/backend
+    startCommand: npm run migrate --workspace @ironmind/backend && npm run start --workspace @ironmind/backend
     envVars:
       - key: DATABASE_URL
         fromDatabase:
@@ -35,11 +34,11 @@ services:
     envVars:
       - key: NEXT_PUBLIC_API_URL
         value: /api
-      - key: INTERNAL_API_HOSTPORT
+      - key: INTERNAL_API_BASE_URL
         fromService:
           name: ironmind-ai-api
           type: web
-          property: hostport
+          envVarKey: RENDER_EXTERNAL_URL
 
 databases:
   - name: ironmind-ai-db

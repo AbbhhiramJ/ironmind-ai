@@ -73,7 +73,9 @@ This repo includes a [`render.yaml`](./render.yaml) Blueprint so you can deploy 
 - `ironmind-ai-api` for the Express backend
 - `ironmind-ai-db` for PostgreSQL
 
-The frontend proxies `/api/*` requests to the backend over Render's private network, so the public site only needs one browser-facing URL.
+The frontend proxies `/api/*` requests to the backend, so the public site only needs one browser-facing URL.
+
+On Render Free, web services can't receive private network traffic, so this Blueprint uses the backend's public Render URL for server-to-server proxying instead of a private hostname.
 
 ### Deploy steps
 

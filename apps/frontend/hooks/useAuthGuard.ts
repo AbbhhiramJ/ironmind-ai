@@ -9,12 +9,13 @@ import type { UserProfile } from "../lib/types";
 interface AuthState {
   user: UserProfile | null;
   loading: boolean;
+  error: string | null;
 }
 
 export function useAuthGuard(): AuthState {
   const router = useRouter();
   const pathname = usePathname();
-  const [state, setState] = useState<AuthState>({ user: null, loading: true });
+  const [state, setState] = useState<AuthState>({ user: null, loading: true, error: null });
 
   useEffect(() => {
     const token = getToken();
@@ -26,7 +27,7 @@ export function useAuthGuard(): AuthState {
 
     fetchApi<UserProfile>("/auth/me")
       .then((user) => {
-        setState({ user, loading: false });
+        setState({ user, loading: false, error: null });
       })
       .catch((error) => {
         if (error instanceof ApiError && error.status === 401) {
@@ -34,10 +35,14 @@ export function useAuthGuard(): AuthState {
           return;
         }
 
-        setState({ user: null, loading: false });
+        const message =
+          error instanceof ApiError
+            ? error.message
+            : "We couldn't verify your session right now. Please try again.";
+
+        setState({ user: null, loading: false, error: message });
       });
   }, [pathname, router]);
 
   return state;
 }
-

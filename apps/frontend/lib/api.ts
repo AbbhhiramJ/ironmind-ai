@@ -18,11 +18,15 @@ export class ApiError extends Error {
 
 interface FetchApiOptions extends RequestInit {
   withAuth?: boolean;
+  timeoutMs?: number;
 }
 
 export async function fetchApi<T>(path: string, options: FetchApiOptions = {}) {
   const token = getToken();
   const headers = new Headers(options.headers);
+  const controller = new AbortController();
+  const timeoutMs = options.timeoutMs ?? 15000;
+  const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
 
   if (!headers.has("Content-Type") && options.body) {
     headers.set("Content-Type", "application/json");
@@ -32,26 +36,37 @@ export async function fetchApi<T>(path: string, options: FetchApiOptions = {}) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
-    ...options,
-    headers,
-    cache: "no-store"
-  });
+  try {
+    const response = await fetch(`${API_BASE_URL}${path}`, {
+      ...options,
+      headers,
+      cache: "no-store",
+      signal: controller.signal
+    });
 
-  const isJson = response.headers.get("content-type")?.includes("application/json");
-  const payload = isJson ? await response.json() : null;
+    const isJson = response.headers.get("content-type")?.includes("application/json");
+    const payload = isJson ? await response.json() : null;
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      clearToken();
+    if (!response.ok) {
+      if (response.status === 401) {
+        clearToken();
+      }
+
+      throw new ApiError(
+        (payload as { message?: string } | null)?.message ?? "Request failed.",
+        response.status,
+        payload
+      );
     }
 
-    throw new ApiError(
-      (payload as { message?: string } | null)?.message ?? "Request failed.",
-      response.status,
-      payload
-    );
-  }
+    return payload as T;
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw new ApiError("The server is taking too long to respond. It may still be waking up.", 408, null);
+    }
 
-  return payload as T;
+    throw error;
+  } finally {
+    window.clearTimeout(timeoutId);
+  }
 }
